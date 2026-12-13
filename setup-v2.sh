@@ -531,16 +531,21 @@ EOF
 chmod 755 /usr/local/bin/sysup
 echo "Installed /usr/local/bin/sysup"
 
-# Functions (not aliases) so `exit` closes the SSH session
+# Functions (not aliases) so `exit` closes the SSH session (safe for both bash and dash)
 SYSUP_FUNCS=$(cat << 'EOF'
 # BEGIN lxc-int sysup
+# Only define functions under bash (dash rejects hyphens)
+[ -n "$BASH_VERSION" ] || return 0
+
 sysup() {
   /usr/local/bin/sysup
   exit
 }
-sysup-stay() {
+sysup_stay() {
   /usr/local/bin/sysup --stay
 }
+# Also keep the old hyphenated name as an alias for convenience (bash only)
+alias sysup-stay='sysup_stay'
 # END lxc-int sysup
 EOF
 )
